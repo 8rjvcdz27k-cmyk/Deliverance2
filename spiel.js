@@ -1,6 +1,6 @@
 'use strict';
 // Deliverance, Testversion. Welt: 639 x 295 Spielpunkte, je 4 Bildpunkte gross. Menues rechnen in 1704 x 786, gezeigt wird in 2556 x 1179 (iPhone 15).
-const VERSION=9,HUB=235,NACH=.5,LEER=.15;   // Auftrieb nach Treffer in der Luft, Dauer, Strafzeit nach Hieb ins Leere
+const VERSION=10,HUB=235,NACH=.5,LEER=.15;   // Auftrieb nach Treffer in der Luft, Dauer, Strafzeit nach Hieb ins Leere
 const BW=1704,BH=786,W=639,H=295,PX=150,G0=258,KS=1.5,WS=8/3,BV=.75,EB=[33,103,173],BPS=318,M_JE=36,Z='a/';
 const CV=document.getElementById('c'),X=CV.getContext('2d'),SV=document.createElement('canvas');SV.width=W;SV.height=H;const S=SV.getContext('2d');
 CV.width=BW*KS;CV.height=BH*KS;X.imageSmoothingEnabled=false;S.imageSmoothingEnabled=false;
@@ -55,7 +55,7 @@ function geh(s){ST=s;ZT=0;KN=[]}
 function sage(t){meld=t;meldT=2.4}
 // ================================================================ LAUF
 function neuerLauf(ab){
-  const l=ab||{};R={w:l.w||0,D:0,L:[],start:0,bis:900,E:[],P:[],V:[],PT:[],HF:[],MZ:[],y:0,vy:0,rel:0,jt:9,jp:0,rt:0,jb:0,ja:'sprung',BR:[],lache:[],halt:0,sw:0,spr:0,dopp:0,herz:l.herz??3,max:3,muenz:l.muenz||0,ks:l.ks||[0,0,0],toete:l.toete||0,zt:l.zt||0,met:l.met||0,kombo:0,kt:0,hk:l.hk||0,brief:l.brief||0,bosse:l.bosse||0,kerze:l.kerze||0,inv:0,an:null,at:-9,ai:-1,puf:0,phase:0,luftT:0,wack:0,stop:0,boss:null,zu:-99,zakt:null,zb:0,rec:[],ende:0,urn:l.urn||0,tief:0,blitz:0,titelT:3.2,bonus:SP.bonus,schritt:0,lehr:0,fig:SP.fig,waf:SP.waf};
+  const l=ab||{};R={w:l.w||0,D:0,L:[],start:0,bis:900,E:[],P:[],V:[],PT:[],HF:[],MZ:[],y:0,vy:0,rel:0,jt:9,jp:0,serie:0,serT:-9,wirb:0,wirA:0,wirN:0,rt:0,jb:0,ja:'sprung',BR:[],lache:[],halt:0,sw:0,spr:0,dopp:0,herz:l.herz??3,max:3,muenz:l.muenz||0,ks:l.ks||[0,0,0],toete:l.toete||0,zt:l.zt||0,met:l.met||0,kombo:0,kt:0,hk:l.hk||0,brief:l.brief||0,bosse:l.bosse||0,kerze:l.kerze||0,inv:0,an:null,at:-9,ai:-1,puf:0,phase:0,luftT:0,wack:0,stop:0,boss:null,zu:-99,zakt:null,zb:0,rec:[],ende:0,urn:l.urn||0,tief:0,blitz:0,titelT:3.2,bonus:SP.bonus,schritt:0,lehr:0,fig:SP.fig,waf:SP.waf};
   if(R.bonus&&!ab){SP.bonus=0;sichern()}
   R.zw=ZAU[SP.zau];R.FN=`f_${FIG[SP.fig].id}_${SP.waf>3?4:SP.waf}`;R.F=FJ[R.FN];R.NN='n'+R.FN.slice(1);R.N=FJ[R.NN]||null;R.WA=WAF[SP.waf];R.reich=R.F.reich;R.lehr=SP.intro?0:1;abschnitt();SP.lauf=null;sichern();musik('m_lauf'+R.w);geh('lauf')}
 async function starte(ab){geh('warte');try{await figur(SP.fig,SP.waf);await Promise.all(weltBilder(ab?ab.w:0));neuerLauf(ab)}catch(e){console.warn(e);sage('Laden hat nicht geklappt. Bitte noch einmal.');geh('home')}}
@@ -128,7 +128,7 @@ const MB={};
 function metall(w,a,i){const k=w+'_'+a+'_'+i;if(MB[k])return MB[k];const m=da('dinge');if(!m)return null;const q=teil('dinge','muenze'+w,i),c=document.createElement('canvas');c.width=q[2];c.height=q[3];const x=c.getContext('2d'),f=['#b8562c','#a8b4c8','#ffb400'][a],z=()=>x.drawImage(m,q[0],q[1],q[2],q[3],0,0,q[2],q[3]);z();x.globalCompositeOperation='color';x.fillStyle=f;x.fillRect(0,0,q[2],q[3]);if(a){x.globalCompositeOperation='soft-light';x.globalAlpha=a===1?.75:.6;x.fillStyle='#ffffff';x.fillRect(0,0,q[2],q[3]);x.globalAlpha=1}x.globalCompositeOperation='destination-in';z();return MB[k]=c}
 function muenze(c,a,x,y,g=1,i=0){const m=metall(R?R.w:0,a,((i|0)%8+8)%8);if(m)c.drawImage(m,Math.round(x-m.width*g/2),Math.round(y-m.height*g/2),m.width*g,m.height*g)}
 const ex=e=>e.x!==undefined?e.x:PX+30+(e.d-R.D)/BPS*(e.l?445:275);
-function toete(e,sch=0,hieb){if(e.z)return;e.z=1;const x=ex(e),y=G0-EB[e.l],n=`g${R.w}${e.l}`,q=D[n].t[(T*15+e.ph*3|0)%12];broesel(n,q,x,e.l?y:G0,sch);blut(x,y,14);gegnerGeld(x,y);R.toete++;kombo();ton('treffer',.8,rnd(.92,1.1));wackel(.5);if(hieb){R.hat=1;R.stop=.028;if(R.y>3){R.vy=Math.max(HUB,R.vy*.55);R.sw=NACH;R.rel=1;R.jp=0}}}
+function toete(e,sch=0,hieb){if(e.z)return;e.z=1;const x=ex(e),y=G0-EB[e.l],n=`g${R.w}${e.l}`,q=D[n].t[(T*15+e.ph*3|0)%12];broesel(n,q,x,e.l?y:G0,sch);blut(x,y,14);gegnerGeld(x,y);R.toete++;kombo();ton('treffer',.8,rnd(.92,1.1));wackel(.5);if(hieb){R.hat=1;R.serie=R.zt-R.serT<.62?R.serie+1:1;R.serT=R.zt;if(R.serie>=3&&!R.wirb)wirbelStart();R.stop=.028;if(R.y>3){R.vy=Math.max(HUB,R.vy*.55);R.sw=NACH;R.rel=1;R.jp=0}}}
 // Gegner zerfaellt in Stuecke: erst dort, wo der Hieb traf, dann laeuft der Zerfall durch den ganzen Koerper
 function broesel(n,q,x,y,sch=0,dauer=.26){const g=Math.max(5,Math.ceil(Math.sqrt(q[2]*q[3]/150))),Z=[],x0=Math.round(x-q[4]),y0=Math.round(y-q[5]),my=rnd(.3,.6)*q[3];for(let b=0;b<q[3];b+=g)for(let a=0;a<q[2];a+=g){const e=Math.hypot(a,(b-my)*1.2)/Math.hypot(q[2],q[3]);Z.push({sx:q[0]+a,sy:q[1]+b,w:Math.min(g,q[2]-a),h:Math.min(g,q[3]-b),x:x0+a,y:y0+b,t:-e*dauer-rnd(.05),vx:rnd(-20,95)*(1.2-e)+sch,vy:rnd(-150,10)*(1.15-e),l:rnd(.55,1.05)})}R.BR.push({n,Z,t:0,x0,y0,w:q[2],h:q[3],my})}
 function broeselSchritt(dt){for(const b of R.BR){b.t+=dt;for(const z of b.Z){z.t+=dt;if(z.t<0){z.x-=60*dt;continue}z.x+=(z.vx-90)*dt;z.y+=z.vy*dt;z.vy+=760*dt;if(z.y>G0-3){z.y=G0-3;z.vy*=-.28;z.vx=z.vx*.4-110}}b.Z=b.Z.filter(z=>z.t<z.l&&z.x>-12)}R.BR=R.BR.filter(b=>b.Z.length)}
@@ -141,6 +141,7 @@ const staub=n=>Array.from({length:n},()=>({x:PX+rnd(-14,14),y:G0-2,vx:rnd(-90,10
 function losgelassen(){if(R&&R.halt){R.halt=0;if(!R.rel){R.rel=1;R.rt=R.jt}}}
 const wartet=()=>R.WA.cd+(R.hat?0:LEER);
 function schlage(){if(R.ende)return;if(R.at>=0&&R.at<wartet()){if(wartet()-R.at<.11)R.puf=1;return}
+  if(R.wirb&&R.hat)R.wirb=DAUER;   // nur ein weiterer schneller Schlag nach einem Treffer haelt den Dauerhieb am Leben, die Kombo zaehlt nicht
   R.hat=0;
   R.ai=(R.at>=0&&R.at<.95&&R.ai>=0)?(R.ai+1)%R.F.nm:0;R.at=0;R.puf=0;R.an={k:(R.y>3?'l':'b')+R.ai,f:R.ai?1:3,neu:1};R.tr=new Set();R.hiebe=(R.hiebe||0)+1;ton('hieb'+(R.ai%3),.55,rnd(.92,1.08));R.rec.schlag=1;
   if(R.zakt&&R.zakt.id==='blut')R.zakt.J.push({t:0,y:R.y+38});if(R.waf===5){const f=HA.folge[(R.hiebe*5+(rnd(3)|0))%HA.folge.length];R.hand={t:0,u:f[0],f:f[1]}}if(R.lehr===3)R.lehr=4}
@@ -150,7 +151,7 @@ function zaubere(){const z=R.zw;if(R.ende||R.zakt||(R.zu>=0&&R.zu<z.cd))return;i
   if(z.id==='haende')ton('schild');if(z.id==='echo'){k.rec=R.rec.slice(-2400);while(k.rec.length<2400)k.rec=k.rec.concat(zufall(2400-k.rec.length));ton('kerze',.8,.7)}}
 function zufall(n){const L=[];let y=0,v=0,h=0,f=0,at=0,ai=0;for(let i=0;i<n;i++){if(y<=0&&rnd()<.012){v=wahl([430,560,714])}if(v||y>0){v-=(v>0?1700:2200)/60;y=Math.max(0,y+v/60);if(!y)v=0}let s=0;if(at<=0&&rnd()<.05){at=15;ai=(ai+1)%R.F.nm;s=1}let fr;if(at>0){fr=R.F.a[(y>3?'l':'b')+ai][0]+15-at;at--}else{f+=24/(R.F.cyl*60);fr=y>3?R.F.a[v>0?'hoch':'fall'][0]+(f/2|0)%12:R.F.a.lauf[0]+(f|0)%24}L.push([y,fr,s])}return L}
 function verletzt(n=1,wo){if(R.inv>0||R.ende||(R.zakt&&R.zakt.id==='blut'&&R.zakt.t>6.3))return false;const z=R.zakt;if(z&&z.id==='haende'&&z.h>0){z.h--;R.inv=.7;ton('schild');wackel(.8);blut(PX+40,G0-R.y-40,34,'#c8b4ac');if(!z.h)z.t=Math.max(z.t,17.6);return true}
-  R.herz-=n;R.inv=1.5;R.kombo=0;R.blitz=.25;wackel(1.8);ton('schmerz');blut(PX,G0-R.y-36,30);if(R.herz<=0){R.herz=0;stirb('herz')}return true}
+  R.herz-=n;R.inv=1.5;R.kombo=0;R.wirb=0;R.serie=0;R.blitz=.25;wackel(1.8);ton('schmerz');blut(PX,G0-R.y-36,30);if(R.herz<=0){R.herz=0;stirb('herz')}return true}
 // Er stirbt nicht schnell: taumelt, bricht in die Knie, faellt, kriecht noch ein Stueck und bleibt liegen
 function sterben(dt){const u=R.ts;if(!u)return;const x=PX+(u<1?4:22),tief=u<.75?40:u<1.35?26:8;if(Math.random()<(u<1.4?.55:.12))R.PT.push({x:x+rnd(-5,9),y:G0-tief,vx:rnd(70,130),vy:rnd(-50,20),l:rnd(.3,.7),c:wahl(['#4a0a12','#7c1018','#ac1a22'])});
   [[.02,'pauke',.5,1],[.82,'landung',1,.8],[1.45,'landung',1,.6],[1.5,'pauke',.35,.6],[2.35,'pauke',.25,.5]].forEach(([t,n,v,w])=>{if(u-dt<t&&u>=t){ton(n,v,w);wackel(v);if(n==='landung'){R.PT.push(...staub(10));blut(x,G0-10,16)}}});if(u>1.5)R.lachT=Math.min(1,(R.lachT||0)+dt/1.6)}
@@ -213,6 +214,7 @@ function schritt(dt){
   // Hieb
   if(R.at>=0){R.at+=dt;if(R.puf&&R.at>=wartet())schlage()}
   if(R.an){R.an.f+=dt*(R.WA.cd<.3?60:50);if(R.at>.02&&R.at<.18)hiebTrifft();if(R.an.f>=15+16||(R.an.f>=22&&R.y>3))R.an=null}
+  if(R.wirb)wirbeln(dt);
   if(R.kombo&&!(B&&B.ph!=='nah')){R.kt-=dt;if(R.kt<=0)R.kombo=0}
   R.phase=(R.phase+dt/R.F.cyl*24*v)%24;
   // Gegner
@@ -227,6 +229,14 @@ function schritt(dt){
   if(R.lehr)lehre(dt)
 }
 function lehre(dt){R.lt=(R.lt||0)+dt;if(R.lehr===2&&R.lt>2.5&&R.y<=0){R.lehr=3;R.lt=0}if(R.lehr===4&&R.lt>1.2){R.lehr=5;R.lt=0}if(R.lehr===5&&(R.dopp||R.lt>7)){R.lehr=0;SP.intro=1;sichern()}}
+// Dauerhieb: drei schnelle Treffer hintereinander, dann dreht er sich mit der Klinge und trifft kurz alles um sich
+const DAUER=.52,WFARB=[['#6a3a28','#c08a64','#f4e4cc'],['#4a5464','#a8b4c4','#ffffff'],['#4a4038','#b8a078','#fff4d8'],['#4a3a44','#a898a8','#fdf6ff'],['#4a0a12','#ac1a22','#ff9a88'],['#5a3a34','#c89a88','#ffe8dc']];
+function wirbelStart(){R.wirb=DAUER;R.wirA=0;R.wirN=0;R.wirB=0;ton('doppel',.8,.7);ton('hieb2',.8,.8);wackel(.8)}
+function wirbeln(dt){R.wirb-=dt;R.wirA+=dt;R.wirN-=dt;R.wirB-=dt;if(R.wirb<=0){R.wirb=0;R.serie=0;R.serT=-9;return}
+  if(R.wirN<=0){R.wirN=.15;ton('hieb'+(R.wirA*7%3|0),.4,1.25)}
+  const x1=PX+38+Math.max(26,R.reich);for(const e of R.E)if(!e.z){const x=ex(e);if(x>PX-64&&x<x1&&Math.abs(EB[e.l]-R.y-33)<46)toete(e,30,1)}
+  const B=R.boss;if(offen(B)&&R.wirB<=0&&B.x<PX+B.d.nah+46+R.reich*.4&&B.x>PX-70&&R.y<B.z+135&&R.y>B.z-75){R.wirB=.24;bossTreffer(R.WA.d*.4,PX+62,G0-R.y-34)}}
+function wirbelBild(vorn){if(!R.wirb)return;const g=Math.min(1,R.wirA/.07,R.wirb/.12),cx=PX+6,cy=G0-R.y-35,rx=Math.max(52,R.reich+34)*g,ry=17*g,ph=R.wirA*19,F=WFARB[R.waf];for(let i=0;i<270;i++){const a=ph-i*.018,u=1-i/270,si=sin(a);if(si>0!==vorn)continue;const co=cos(a),b=Math.max(1,(11*u*(.55+.45*Math.abs(co)))|0);for(let k=0;k<b;k+=2){const f=1-k/(b+9)*.62,x=cx+co*rx*f,y=cy+si*ry*f-co*7*g;S.fillStyle=k<2&&u>.35?F[2]:k<b*.55&&u>.2?F[1]:F[0];S.globalAlpha=Math.min(1,.25+u*1.1);S.fillRect(x|0,y|0,2,2)}}S.globalAlpha=1}
 function hiebTrifft(){const r=R.reich*(R.waf===5?0:1),x1=PX+30+r*1.0;for(const e of R.E){if(e.z)continue;const x=ex(e);if(x>PX-18&&x<x1+8&&Math.abs(EB[e.l]-R.y-33)<36)toete(e,0,1)}
   if(R.hand){const re=HA.rei[R.hand.f];for(const e of R.E)if(!e.z){const x=ex(e);if(x>PX-18&&x<PX+Math.min(150,re[1]*.72)&&re[0].some(l=>Math.abs(EB[e.l]-R.y-33-(l?60:0))<40))toete(e,0,1)}}
   for(const u of R.V)if(u.a==='urne'&&u.x<x1+6&&u.x>PX-20&&R.y<34){u.a='';u.weg=1;R.hat=1;R.urn++;ton('urne');for(let i=0;i<9;i++)R.HF.push({n:'dinge',q:teil('dinge','scherbe'+(i%4),0),x:u.x,y:G0-14,vx:rnd(-40,170),vy:rnd(-230,-60),h:2,w:rnd(6),dw:rnd(-9,9),t:0});const z=rnd();urneGeld(u.x,G0-20);if(z<.04)R.V.push({d:u.d+230,a:'herz'});else if(z<.42)brief(u.x)}
@@ -259,7 +269,7 @@ function hintergrund(w,cam){const L=D.welten[w].l;for(const [f,k,y,h] of L){if(k
 // Bildnummern ab 10000 gehoeren zum zweiten Bogen (Springen, Fallen, Sterben)
 const bogenVon=n=>n>=10000?[da(R.NN),R.N.t[n-10000]]:[da(R.FN),R.F.t[n]];
 function neuBild(a,i){const e=R.N.a[a];return 10000+e[0]+cl(i|0,0,e[1]-1)}
-function bildnr(){const a=R.F.a;if(R.an){let f=R.an.f|0;const e=a[R.an.k];return e[0]+Math.min(e[1]-1,f<15?f:15+(f-15>>1))}if(R.y>3&&R.N){if(R.vy<-90&&R.jt>.3)return neuBild('fall',(T*18|0)%20);const n=R.ja==='dopp'?15:14,i=R.jt*30|0;return neuBild(R.ja,i<n?i:n-1-((x=>x<4?x:8-x)(((R.jt-n/30)*9|0)%8)))}if(R.y>3){const e=a[R.vy>20?'hoch':'fall'];return e[0]+(R.phase/2|0)%12}return a.lauf[0]+(R.phase|0)%24}
+function bildnr(){const a=R.F.a;if(R.wirb&&!R.ende){const e=a[(R.y>3?'l':'b')+((R.wirA/.2|0)%R.F.nm)];return e[0]+4+((R.wirA%.2)/.2*10|0)}if(R.an){let f=R.an.f|0;const e=a[R.an.k];return e[0]+Math.min(e[1]-1,f<15?f:15+(f-15>>1))}if(R.y>3&&R.N){if(R.vy<-90&&R.jt>.3)return neuBild('fall',(T*18|0)%20);const n=R.ja==='dopp'?15:14,i=R.jt*30|0;return neuBild(R.ja,i<n?i:n-1-((x=>x<4?x:8-x)(((R.jt-n/30)*9|0)%8)))}if(R.y>3){const e=a[R.vy>20?'hoch':'fall'];return e[0]+(R.phase/2|0)%12}return a.lauf[0]+(R.phase|0)%24}
 function halb(h){const i=da(h.n);if(!i)return;const q=h.q;if(h.h===2){dreh(i,[q[0],q[1],q[2],q[3],q[2]/2,q[3]/2],h.x,h.y,h.w);return}const x=Math.round(h.x-q[4]),y=Math.round(h.y-q[5]),w=q[2],b=q[3],m=y+b*.5,s=h.s*.3*b;S.save();S.beginPath();if(h.h===0){S.moveTo(x,m-s);S.lineTo(x+w,m+s);S.lineTo(x+w,y-2);S.lineTo(x,y-2)}else{S.moveTo(x,m-s);S.lineTo(x+w,m+s);S.lineTo(x+w,y+b+2);S.lineTo(x,y+b+2)}S.clip();S.drawImage(i,q[0],q[1],w,b,x,y,w,b);S.restore()}
 function wachs(i,q,x,g,y=G0+4){const h=Math.max(1,q[3]*g|0);S.drawImage(i,q[0],q[1],q[2],h,Math.round(x-q[2]/2),Math.round(y-h),q[2],h)}
 function zeichneBoss(){const B=R.boss,n=B.n,i=da(n),A=B.d.a,t=B.d.t;if(!i||B.ph==='karte'||B.x<-400)return;let k='ruhe',f=T*13|0;if(B.ph==='fern'){const s=B.s;if(s>-.6&&s<.9)k=s<-.32||s>.62?'v'+B.k:'a'+B.k}else if(B.nahkampf)k='nah';const e=A[k],q=t[e[0]+f%e[1]],x=B.x+B.stoss,y=G0-B.z;
@@ -296,8 +306,8 @@ function lauf(){
   zeichneZauberVorn(false);
   broeselBild();for(const h of R.HF)halb(h);
   if(R.ring){const a=R.ring.t/.28;S.fillStyle='#fff0be';for(let q=0;q<6.28;q+=.3)S.fillRect(PX+cos(q)*(8+34*a)-60*a|0,G0-R.ring.y+4+sin(q)*(3+7*a)|0,2,2)}
-  if(!(R.inv>0&&!R.ende&&(T*18|0)%2)&&!(R.tod==='loch'&&R.y<-120)){let n=bildnr();if(R.ende&&R.N){if(R.tod==='herz')n=R.y>2?neuBild('fall',(T*18|0)%20):neuBild('tod',R.ts*20);else if(R.tod==='loch')n=neuBild('fall',(T*24|0)%20)}const [i,q]=bogenVon(n);if(R.tod==='loch'&&R.ende){const w=Math.min(.9,R.ende*1.6);dreh(i,[q[0],q[1],q[2],q[3],q[4],q[5]-34],PX+4*sin(T*40),G0-R.y-34,w)}else if(R.ende&&R.tod==='herz'&&!R.N){const a=Math.min(1,R.ende/.45);dreh(i,q,PX+8*a,G0-R.y-6*a,-1.45*a)}else spr(S,i,q,PX,G0-R.y)}
-  if(R.waf===0&&R.at>.025&&R.at<.15&&R.an)bogen();
+  if(!(R.inv>0&&!R.ende&&(T*18|0)%2)&&!(R.tod==='loch'&&R.y<-120)){let n=bildnr();if(R.ende&&R.N){if(R.tod==='herz')n=R.y>2?neuBild('fall',(T*18|0)%20):neuBild('tod',R.ts*20);else if(R.tod==='loch')n=neuBild('fall',(T*24|0)%20)}const [i,q]=bogenVon(n);if(R.tod==='loch'&&R.ende){const w=Math.min(.9,R.ende*1.6);dreh(i,[q[0],q[1],q[2],q[3],q[4],q[5]-34],PX+4*sin(T*40),G0-R.y-34,w)}else if(R.ende&&R.tod==='herz'&&!R.N){const a=Math.min(1,R.ende/.45);dreh(i,q,PX+8*a,G0-R.y-6*a,-1.45*a)}else{wirbelBild(false);spr(S,i,q,PX,G0-R.y,R.wirb&&(R.wirA/.1|0)%2)}}
+  wirbelBild(true);if(R.waf===0&&!R.wirb&&R.at>.025&&R.at<.15&&R.an)bogen();
   if(R.lachT){const a=R.lachT;S.fillStyle='#4a0a12';S.beginPath();S.ellipse(PX+26,G0+2,8+34*a,2+2.5*a,0,0,7);S.fill();S.fillStyle='#7c1018';S.beginPath();S.ellipse(PX+24,G0+1.5,5+24*a,1+1.5*a,0,0,7);S.fill()}
   zeichneHand();zeichneZauberVorn(true);
   for(const p of R.PT){S.fillStyle=p.c;S.fillRect(p.x|0,p.y|0,p.l>.3?2:1,p.l>.3?2:1)}
