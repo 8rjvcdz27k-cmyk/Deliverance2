@@ -1,6 +1,6 @@
 'use strict';
 // Deliverance, Testversion. Welt: 639 x 295 Spielpunkte, je 4 Bildpunkte gross. Menues rechnen in 1704 x 786, gezeigt wird in 2556 x 1179 (iPhone 15).
-const VERSION=10,HUB=235,NACH=.5,LEER=.15;   // Auftrieb nach Treffer in der Luft, Dauer, Strafzeit nach Hieb ins Leere
+const VERSION=11,HUB=235,NACH=.5,LEER=.15;   // Auftrieb nach Treffer in der Luft, Dauer, Strafzeit nach Hieb ins Leere
 const BW=1704,BH=786,W=639,H=295,PX=150,G0=258,KS=1.5,WS=8/3,BV=.75,EB=[33,103,173],BPS=318,M_JE=36,Z='a/';
 const CV=document.getElementById('c'),X=CV.getContext('2d'),SV=document.createElement('canvas');SV.width=W;SV.height=H;const S=SV.getContext('2d');
 CV.width=BW*KS;CV.height=BH*KS;X.imageSmoothingEnabled=false;S.imageSmoothingEnabled=false;
@@ -55,7 +55,7 @@ function geh(s){ST=s;ZT=0;KN=[]}
 function sage(t){meld=t;meldT=2.4}
 // ================================================================ LAUF
 function neuerLauf(ab){
-  const l=ab||{};R={w:l.w||0,D:0,L:[],start:0,bis:900,E:[],P:[],V:[],PT:[],HF:[],MZ:[],y:0,vy:0,rel:0,jt:9,jp:0,serie:0,serT:-9,wirb:0,wirA:0,wirN:0,rt:0,jb:0,ja:'sprung',BR:[],lache:[],halt:0,sw:0,spr:0,dopp:0,herz:l.herz??3,max:3,muenz:l.muenz||0,ks:l.ks||[0,0,0],toete:l.toete||0,zt:l.zt||0,met:l.met||0,kombo:0,kt:0,hk:l.hk||0,brief:l.brief||0,bosse:l.bosse||0,kerze:l.kerze||0,inv:0,an:null,at:-9,ai:-1,puf:0,phase:0,luftT:0,wack:0,stop:0,boss:null,zu:-99,zakt:null,zb:0,rec:[],ende:0,urn:l.urn||0,tief:0,blitz:0,titelT:3.2,bonus:SP.bonus,schritt:0,lehr:0,fig:SP.fig,waf:SP.waf};
+  const l=ab||{};R={w:l.w||0,D:0,L:[],start:0,bis:900,E:[],P:[],V:[],PT:[],HF:[],MZ:[],y:0,vy:0,rel:0,jt:9,jp:0,hy0:0,serie:0,serT:-9,wirb:0,wirA:0,wirN:0,rt:0,jb:0,ja:'sprung',BR:[],lache:[],halt:0,sw:0,spr:0,dopp:0,herz:l.herz??3,max:3,muenz:l.muenz||0,ks:l.ks||[0,0,0],toete:l.toete||0,zt:l.zt||0,met:l.met||0,kombo:0,kt:0,hk:l.hk||0,brief:l.brief||0,bosse:l.bosse||0,kerze:l.kerze||0,inv:0,an:null,at:-9,ai:-1,puf:0,phase:0,luftT:0,wack:0,stop:0,boss:null,zu:-99,zakt:null,zb:0,rec:[],ende:0,urn:l.urn||0,tief:0,blitz:0,titelT:3.2,bonus:SP.bonus,schritt:0,lehr:0,fig:SP.fig,waf:SP.waf};
   if(R.bonus&&!ab){SP.bonus=0;sichern()}
   R.zw=ZAU[SP.zau];R.FN=`f_${FIG[SP.fig].id}_${SP.waf>3?4:SP.waf}`;R.F=FJ[R.FN];R.NN='n'+R.FN.slice(1);R.N=FJ[R.NN]||null;R.WA=WAF[SP.waf];R.reich=R.F.reich;R.lehr=SP.intro?0:1;abschnitt();SP.lauf=null;sichern();musik('m_lauf'+R.w);geh('lauf')}
 async function starte(ab){geh('warte');try{await figur(SP.fig,SP.waf);await Promise.all(weltBilder(ab?ab.w:0));neuerLauf(ab)}catch(e){console.warn(e);sage('Laden hat nicht geklappt. Bitte noch einmal.');geh('home')}}
@@ -78,7 +78,7 @@ function uebung(P,x0,T,v,s){const dt=1/60,H=[],Y=[];let y=0,vy=0,jt=9,jp=0,h=0,s
     else if(vy<0&&spr===1&&sw<=0){const XL=X+v*luft(y,vy);let im=0;for(const p of P)if(XL>p[0]-6&&XL<p[0]+p[1]+14)im=1;if(im&&(y<56||rnd()<.04)||!im&&y>30&&rnd()<.03){vy=560;jt=0;jp=2;h=rnd(.02,.2);spr=2}}
     if(t>.35&&t<T-.3&&t-lh>gap&&(vy<=0||jt>=h||rnd()<.1)){let q=-1;for(let j=0;j<3;j++)if(Math.abs(EB[j]-y-33)<25)q=j;
       if(q>=0){let ok=1;const Xh=X+.1*v;if(q===0){if(y>14)ok=0;for(const p of P)if(Xh+112>p[0]&&Xh-12<p[0]+p[1])ok=0}if(ok){H.push([Xh,q]);lh=t;pend=t+.1;neuTakt()}}}
-    if(y>0||vy>0){sw-=dt;const g=sw>0&&vy<=HUB?1150:vy<=0?2200:jp===1?(jt>=h?3400-1000*Math.min(1,h/.125):jt<.125?2700:jt<.415?400:2400):jp===2?(jt<.1?2100:jt<.2&&jt<h?1300:2200):1700;vy=Math.max(vy-g*dt,-900);y+=vy*dt;jt+=dt;if(y<=0){y=0;vy=0}if(y>180&&vy>0)vy*=.86;if(y>186){y=186;vy=Math.min(vy,0)}}
+    if(y>0||vy>0){sw-=dt;const g=sw>0&&vy<=HUB?1150:vy<=0?2000+200*Math.min(1,-vy/200):kurve(jp,jt,h,vy);vy=Math.max(vy-g*dt,-900);y+=vy*dt;jt+=dt;if(y<=0){y=0;vy=0}if(y>180&&vy>0)vy*=.86;if(y>186){y=186;vy=Math.min(vy,0)}}
     Y.push(y)}
   if(y>0)return null;const z=[0,0,0];for(const q of H)z[q[1]]++;return {H,Y,z}}
 let spring=20;
@@ -135,14 +135,18 @@ function broeselSchritt(dt){for(const b of R.BR){b.t+=dt;for(const z of b.Z){z.t
 function broeselBild(){for(const b of R.BR){const i=da(b.n);if(!i)continue;for(const z of b.Z){const u=z.t<0?0:z.t/z.l;if(u<.55)S.drawImage(i,z.sx,z.sy,z.w,z.h,z.x|0,z.y|0,z.w,z.h);else{const g=Math.max(1,Math.round(z.w*(1-u)*1.1));S.fillStyle=z.sx%3?'#4a3a3c':'#2a1e24';S.fillRect(z.x+1|0,z.y+1|0,g,g)}}if(b.t<.07){S.fillStyle='#fff0dc';for(let k=0;k<b.w+16;k+=2)S.fillRect(b.x0-8+k|0,b.y0+b.my+(k/b.w-.5)*-16|0,2,b.t<.035?3:1)}}}
 // Sprungkurve nach dem Vorbild gemessen: fester schneller Absprung (95 hoch), danach steigt man nur weiter, solange der Finger haelt,
 // stufenlos bis 175. Der zweite Sprung ist ein normaler Sprung (etwa 75), Halten macht dort fast nichts aus
-function schwere(){const t=R.jt;if(R.sw>0&&R.vy<=HUB)return 1150;if(R.vy<=0)return 2200;if(R.jp===1)return R.rel?3400-1000*Math.min(1,R.rt/.125):t<.125?2700:t<.415?400:2400;if(R.jp===2)return t<.1?2100:t<.2&&!R.rel?1300:2200;return 1700}
+// Eine einzige weiche Kurve ohne Stufen: beim Halten traegt es in der Mitte am meisten, Loslassen bremst weich ab
+const TS=.52;function kurve(jp,t,rt,vy){const los=t<rt?0:Math.min(1,(t-rt)/.05),weich=v=>1900+1400*Math.min(1,v/260);
+  if(jp===1){const h=t<TS?1400+600*cos(2*PI*t/TS):2000;return h+(weich(vy)-h)*los}
+  if(jp===2)return t<.24?2150-250*(1-los):2150;return 1700}
+function schwere(){if(R.sw>0&&R.vy<=HUB)return 1150;if(R.vy<=0)return 2000+200*Math.min(1,-R.vy/200);return kurve(R.jp,R.jt,R.rel?R.rt:9,R.vy)}
 function springe(){if(R.ende)return;const l=loch(R.D);if(R.y<=0&&(!l||R.y>-10)&&!R.spr){R.vy=715;R.jp=1;R.rt=0;R.jt=0;R.ja='sprung';R.y=Math.max(R.y,.1);R.spr=1;R.halt=1;R.rel=0;R.sw=0;ton('sprung',.7);R.PT.push(...staub(6))}else if(!R.dopp&&(R.y>0||l)){R.vy=560;R.jp=2;R.rt=0;R.jt=0;R.ja='dopp';if(R.y<.1)R.y=.1;R.dopp=1;R.spr=1;R.halt=1;R.rel=0;R.sw=0;R.ring={t:0,y:R.y};ton('doppel',.7)}else if(R.boss&&R.boss.haft&&R.y>0){R.vy=430;R.halt=0;R.rel=1;R.jp=0;R.sw=0;ton('doppel',.4,1.2)}else R.jb=.12;if(R.lehr===1)R.lehr=2}
 const staub=n=>Array.from({length:n},()=>({x:PX+rnd(-14,14),y:G0-2,vx:rnd(-90,10),vy:rnd(-70,-15),l:rnd(.15,.4),c:wahl(['#6a5c50','#8a7a68','#4a4038'])}));
 function losgelassen(){if(R&&R.halt){R.halt=0;if(!R.rel){R.rel=1;R.rt=R.jt}}}
 const wartet=()=>R.WA.cd+(R.hat?0:LEER);
 function schlage(){if(R.ende)return;if(R.at>=0&&R.at<wartet()){if(wartet()-R.at<.11)R.puf=1;return}
   if(R.wirb&&R.hat)R.wirb=DAUER;   // nur ein weiterer schneller Schlag nach einem Treffer haelt den Dauerhieb am Leben, die Kombo zaehlt nicht
-  R.hat=0;
+  R.hat=0;R.hy0=R.y;
   R.ai=(R.at>=0&&R.at<.95&&R.ai>=0)?(R.ai+1)%R.F.nm:0;R.at=0;R.puf=0;R.an={k:(R.y>3?'l':'b')+R.ai,f:R.ai?1:3,neu:1};R.tr=new Set();R.hiebe=(R.hiebe||0)+1;ton('hieb'+(R.ai%3),.55,rnd(.92,1.08));R.rec.schlag=1;
   if(R.zakt&&R.zakt.id==='blut')R.zakt.J.push({t:0,y:R.y+38});if(R.waf===5){const f=HA.folge[(R.hiebe*5+(rnd(3)|0))%HA.folge.length];R.hand={t:0,u:f[0],f:f[1]}}if(R.lehr===3)R.lehr=4}
 function zaubere(){const z=R.zw;if(R.ende||R.zakt||(R.zu>=0&&R.zu<z.cd))return;if(z.id==='blut'){if(R.herz<2){sage('Dafür brauchst du mindestens 2 Herzen');return}R.herz--;wackel(1.6);ton('blut');blut(PX,G0-R.y-40,70)}
@@ -218,7 +222,7 @@ function schritt(dt){
   if(R.kombo&&!(B&&B.ph!=='nah')){R.kt-=dt;if(R.kt<=0)R.kombo=0}
   R.phase=(R.phase+dt/R.F.cyl*24*v)%24;
   // Gegner
-  for(const e of R.E){if(e.vx)e.x+=e.vx*dt;if(e.z)continue;const x=ex(e);if(x<-90){e.z=2;continue}if(x<PX+13&&x>PX-12&&!e.b&&(e.l?Math.abs(EB[e.l]-R.y-33)<25:R.y<24)){if(verletzt())e.b=1}}
+  for(const e of R.E){if(e.vx)e.x+=e.vx*dt;if(e.z)continue;const x=ex(e);if(x<-90){e.z=2;continue}if(x<PX+13&&x>PX-13&&!e.b&&(e.l===2?R.y>105&&R.y<159:e.l?R.y>44&&R.y<95:R.y<28)){e.k=(e.k||0)+1;if(e.k>1&&verletzt())e.b=1}else e.k=0}
   R.E=R.E.filter(e=>!e.z&&ex(e)>-95);
   for(const u of R.V){const x=PX+(u.d-R.D)*BV;u.x=x;if(u.a==='herz'&&Math.abs(x-PX)<18&&R.y<34&&!R.ende){u.weg=1;if(R.herz<R.max)R.herz++;else geld(PX,G0-40,0,2);ton('gewinn',.6)}}
   R.V=R.V.filter(u=>!u.weg&&(u.x===undefined||u.x>-60));
@@ -237,7 +241,8 @@ function wirbeln(dt){R.wirb-=dt;R.wirA+=dt;R.wirN-=dt;R.wirB-=dt;if(R.wirb<=0){R
   const x1=PX+38+Math.max(26,R.reich);for(const e of R.E)if(!e.z){const x=ex(e);if(x>PX-64&&x<x1&&Math.abs(EB[e.l]-R.y-33)<46)toete(e,30,1)}
   const B=R.boss;if(offen(B)&&R.wirB<=0&&B.x<PX+B.d.nah+46+R.reich*.4&&B.x>PX-70&&R.y<B.z+135&&R.y>B.z-75){R.wirB=.24;bossTreffer(R.WA.d*.4,PX+62,G0-R.y-34)}}
 function wirbelBild(vorn){if(!R.wirb)return;const g=Math.min(1,R.wirA/.07,R.wirb/.12),cx=PX+6,cy=G0-R.y-35,rx=Math.max(52,R.reich+34)*g,ry=17*g,ph=R.wirA*19,F=WFARB[R.waf];for(let i=0;i<270;i++){const a=ph-i*.018,u=1-i/270,si=sin(a);if(si>0!==vorn)continue;const co=cos(a),b=Math.max(1,(11*u*(.55+.45*Math.abs(co)))|0);for(let k=0;k<b;k+=2){const f=1-k/(b+9)*.62,x=cx+co*rx*f,y=cy+si*ry*f-co*7*g;S.fillStyle=k<2&&u>.35?F[2]:k<b*.55&&u>.2?F[1]:F[0];S.globalAlpha=Math.min(1,.25+u*1.1);S.fillRect(x|0,y|0,2,2)}}S.globalAlpha=1}
-function hiebTrifft(){const r=R.reich*(R.waf===5?0:1),x1=PX+30+r*1.0;for(const e of R.E){if(e.z)continue;const x=ex(e);if(x>PX-18&&x<x1+8&&Math.abs(EB[e.l]-R.y-33)<36)toete(e,0,1)}
+const trifftHoehe=(l,y)=>l===2?y>100&&y<176:l?y>34&&y<106:y<46;
+function hiebTrifft(){const hy=cl(R.y,R.hy0-34,R.hy0+34),r=R.reich*(R.waf===5?0:1),x1=PX+30+r*1.0;for(const e of R.E){if(e.z)continue;const x=ex(e);if(x>PX-18&&x<x1+8&&trifftHoehe(e.l,hy))toete(e,0,1)}
   if(R.hand){const re=HA.rei[R.hand.f];for(const e of R.E)if(!e.z){const x=ex(e);if(x>PX-18&&x<PX+Math.min(150,re[1]*.72)&&re[0].some(l=>Math.abs(EB[e.l]-R.y-33-(l?60:0))<40))toete(e,0,1)}}
   for(const u of R.V)if(u.a==='urne'&&u.x<x1+6&&u.x>PX-20&&R.y<34){u.a='';u.weg=1;R.hat=1;R.urn++;ton('urne');for(let i=0;i<9;i++)R.HF.push({n:'dinge',q:teil('dinge','scherbe'+(i%4),0),x:u.x,y:G0-14,vx:rnd(-40,170),vy:rnd(-230,-60),h:2,w:rnd(6),dw:rnd(-9,9),t:0});const z=rnd();urneGeld(u.x,G0-20);if(z<.04)R.V.push({d:u.d+230,a:'herz'});else if(z<.42)brief(u.x)}
   const B=R.boss;const HR=R.hand?Math.min(150,HA.rei[R.hand.f][1]*.72)-40:0;if(offen(B)&&B.x<PX+B.d.nah+46+Math.max(r*.3,HR)&&B.x>PX-70&&!R.tr.has(B)&&R.y<B.z+135&&R.y>B.z-75){R.tr.add(B);R.hat=1;bossTreffer(R.WA.d,PX+62,G0-R.y-34);if(R.y>3||B.haft){R.vy=B.haft?Math.max(R.vy,190):HUB;R.sw=NACH;R.rel=1;R.jp=0;if(R.y<=0)R.y=.1;if(B.haft)R.dopp=0,R.spr=1}}}
@@ -403,7 +408,7 @@ function fenster(a){const f=document.getElementById('f'),t=document.getElementBy
 document.getElementById('fz').onclick=()=>document.getElementById('f').hidden=true;
 // Schleife
 let alt=0,rest=0;
-function bildSchleife(n){requestAnimationFrame(bildSchleife);let dt=Math.min(.05,(n-alt)/1000||0);alt=n;T+=dt;ZT+=dt;
+function bildSchleife(n){requestAnimationFrame(bildSchleife);let dt=Math.min(.05,(n-alt)/1000||0);alt=n;for(const k of[1,2,.5])if(Math.abs(dt*60-k)<.22*k){dt=k/60;break}T+=dt;ZT+=dt;
   if(ST==='lauf'&&R){rest+=dt;let k=0;while(rest>=1/60-1e-4&&k<4&&ST==='lauf'){schritt(1/60);rest-=1/60;k++}if(k===4)rest=0}
   KN=[];X.setTransform(KS,0,0,KS,0,0);X.imageSmoothingEnabled=false;(MALE[ST]||MALE.lade)();if(meldT>0){meldT-=dt;const w=breit(meld,36)+80;tafel(BW/2-w/2,330,w,84,{al:.97,e:0});text(meld,BW/2,384,36,{a:'center'})}}
 async function los(){laden();requestAnimationFrame(bildSchleife);try{if(window.PAKETE)await pakete([...new Set([...window.PAKETE,'bilder3.dat'])])}catch(e){fehl='Datei fehlt: '+e;return}try{const F=new FontFace('Deliverance',`url(${ur('deliverance.ttf')})`);await F.load();document.fonts.add(F)}catch(e){}
